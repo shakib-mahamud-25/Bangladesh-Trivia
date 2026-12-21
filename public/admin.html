@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Import questions</title>
+<body style="font-family:sans-serif;max-width:600px;margin:auto;padding:16px"><h1>Import questions</h1>
+<p>Paste questions, or Bangla lines like <code>B46|প্রশ্ন|ক|খ|গ|ঘ</code></p>
+<input id="p" type="password" placeholder="Admin password"><br><textarea id="x" rows="15" style="width:100%"></textarea><br><button id="b">Import</button><p id="m"></p>
+<script>b.onclick=async()=>{const r=await fetch("/api/import",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:p.value,text:x.value})});m.textContent=await r.text()}</script>

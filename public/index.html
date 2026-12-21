@@ -1,0 +1,71 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bangladesh Trivia: Take Your District Ahead</title>
+<meta name="claude:search" content="A Bangladesh trivia game where you represent one of 64 districts and play over five timed questions. A league table ranks districts by average score. Bangla by default, with English.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#101C2C;--panel:#1A2A40;--card:#F5F3EC;--ink:#101C2C;--text:#F5F3EC;--lime:#D5F05B;--red:#E94B48;--green:#1C8B68;--mute:#A3B1C6;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,'Hind Siliguri',sans-serif}
+.wrap{max-width:480px;margin:auto;padding:16px 16px 96px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1,h2,.num{font-family:'Space Grotesk','Hind Siliguri',sans-serif;font-variant-numeric:tabular-nums;line-height:1.2;margin:0}
+button,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer}:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.lang{display:flex;background:var(--panel);border-radius:99px;padding:3px}.lang button{padding:4px 12px;border-radius:99px;font-size:.85rem}.lang .on{background:var(--card);color:var(--ink)}
+.hero{padding:40px 0 24px;border-bottom:4px solid var(--lime)}.hero h1{font-size:2.8rem}.hero p{font-size:1.2rem;color:var(--lime);margin:8px 0 0}
+label{display:block;margin:24px 0 6px;color:var(--mute)}
+select{width:100%;padding:14px;background:var(--panel);border-radius:12px;font-size:1.15rem}option{background:var(--panel)}
+.cta{width:100%;margin:12px 0;padding:16px;border-radius:12px;background:var(--lime);color:var(--ink);font-weight:700;font-size:1.25rem}.cta:disabled{opacity:.35;cursor:default}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--panel);padding-bottom:env(safe-area-inset-bottom,0)}nav button{flex:1;max-width:240px;padding:16px;color:var(--mute)}nav .on{color:var(--lime);font-weight:700}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:var(--panel);border-radius:16px;padding:14px;margin:16px 0}.vs div:last-child{text-align:right}.vs b{display:block;font-size:2rem}.vs small{display:block;color:var(--mute)}.vs em{color:var(--red);font-style:normal;font-weight:700}
+.clock{display:flex;justify-content:space-between;align-items:end}.clock .num:last-child{font-size:2.2rem}
+.bar{height:8px;background:var(--panel);border-radius:9px;overflow:hidden;margin:6px 0 20px}.bar i{display:block;height:100%;background:var(--lime)}.urgent i{background:var(--red)}.urgent~h2,.hot{color:var(--red)}
+h2{font-size:1.45rem;margin:12px 0}
+.ans{display:flex;gap:12px;width:100%;text-align:left;align-items:center;background:var(--card);color:var(--ink);margin:10px 0;padding:14px;min-height:60px;border-radius:12px;font-weight:600}.ans b{background:var(--ink);color:var(--card);border-radius:8px;min-width:30px;text-align:center}
+.ans.ok{background:var(--green);color:#fff}.ans.no{background:var(--red);color:#fff}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{color:var(--mute);font-weight:400}td,th{padding:10px 4px;border-bottom:1px solid var(--panel);text-align:right}td:nth-child(2),th:nth-child(2){text-align:left}tr.me{color:var(--lime);font-weight:700}
+.note{color:var(--mute);font-size:.85rem}
+</style></head><body><div class="wrap"><header><span class="num" id="you"></span><span class="lang" id="lang"></span></header><main id="app" aria-live="polite"></main></div><nav id="nav"></nav>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {getFirestore,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import config from "./config.js";
+const db=getFirestore(initializeApp(config));
+const D="Bagerhat,Bandarban,Barguna,Barishal,Bhola,Bogura,Brahmanbaria,Chandpur,Chapainawabganj,Chattogram,Chuadanga,Cox's Bazar,Cumilla,Dhaka,Dinajpur,Faridpur,Feni,Gaibandha,Gazipur,Gopalganj,Habiganj,Jamalpur,Jashore,Jhalokathi,Jhenaidah,Joypurhat,Khagrachhari,Khulna,Kishoreganj,Kurigram,Kushtia,Lakshmipur,Lalmonirhat,Madaripur,Magura,Manikganj,Meherpur,Moulvibazar,Munshiganj,Mymensingh,Naogaon,Narail,Narayanganj,Narsingdi,Natore,Netrokona,Nilphamari,Noakhali,Pabna,Panchagarh,Patuakhali,Pirojpur,Rajbari,Rajshahi,Rangamati,Rangpur,Satkhira,Shariatpur,Sherpur,Sirajganj,Sunamganj,Sylhet,Tangail,Thakurgaon".split(",");
+const BD="বাগেরহাট,বান্দরবান,বরগুনা,বরিশাল,ভোলা,বগুড়া,ব্রাহ্মণবাড়িয়া,চাঁদপুর,চাঁপাইনবাবগঞ্জ,চট্টগ্রাম,চুয়াডাঙ্গা,কক্সবাজার,কুমিল্লা,ঢাকা,দিনাজপুর,ফরিদপুর,ফেনী,গাইবান্ধা,গাজীপুর,গোপালগঞ্জ,হবিগঞ্জ,জামালপুর,যশোর,ঝালকাঠি,ঝিনাইদহ,জয়পুরহাট,খাগড়াছড়ি,খুলনা,কিশোরগঞ্জ,কুড়িগ্রাম,কুষ্টিয়া,লক্ষ্মীপুর,লালমনিরহাট,মাদারীপুর,মাগুরা,মানিকগঞ্জ,মেহেরপুর,মৌলভীবাজার,মুন্সিগঞ্জ,ময়মনসিংহ,নওগাঁ,নড়াইল,নারায়ণগঞ্জ,নরসিংদী,নাটোর,নেত্রকোনা,নীলফামারী,নোয়াখালী,পাবনা,পঞ্চগড়,পটুয়াখালী,পিরোজপুর,রাজবাড়ী,রাজশাহী,রাঙ্গামাটি,রংপুর,সাতক্ষীরা,শরীয়তপুর,শেরপুর,সিরাজগঞ্জ,সুনামগঞ্জ,সিলেট,টাঙ্গাইল,ঠাকুরগাঁও".split(",");
+const T={bn:{t:"বাংলাদেশ ট্রিভিয়া",sub:"আপনার জেলাকে এগিয়ে নিন",pick:"আপনি কোন জেলার হয়ে খেলবেন?",ch:"জেলা বেছে নিন",play:"খেলা শুরু করুন",how:"৫টি প্রশ্ন, প্রতিটিতে ১০ সেকেন্ড। যত দ্রুত সঠিক উত্তর, তত বেশি পয়েন্ট।",home:"হোম",ranks:"র‍্যাঙ্কিং",you:"আপনি",bot:"অনুশীলন বট",win:"আপনি জিতেছেন",lose:"এবার হলো না",draw:"ড্র",again:"আবার খেলুন",d:"জেলা",avg:"গড়",n:"খেলোয়াড়",right:"সঠিক",note:"প্রোটোটাইপ: প্রতিপক্ষ একটি বট, স্কোর শুধু এই ডিভাইসে থাকে।"},
+en:{t:"Bangladesh Trivia",sub:"Take your district ahead",pick:"Which district do you represent?",ch:"Choose a district",play:"Start match",how:"5 questions, 10 seconds each. The faster you answer correctly, the more you score.",home:"Home",ranks:"Rankings",you:"You",bot:"Practice bot",win:"You won",lose:"Not this time",draw:"Draw",again:"Play again",d:"District",avg:"Average",n:"Players",right:"correct",note:"Prototype: your opponent is a bot and scores stay on this device."}};
+Object.assign(T.bn,{bot:"প্রতিপক্ষ",wait:"প্রতিপক্ষ খোঁজা হচ্ছে…",solo:"কেউ নেই",pending:"প্রতিপক্ষ এখনো খেলছেন…",note:"",err:"সমস্যা হয়েছে। আবার চেষ্টা করুন।"});
+Object.assign(T.en,{bot:"Opponent",wait:"Finding an opponent…",solo:"No opponent",pending:"Opponent still playing…",note:"",err:"Something went wrong. Try again."});
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let lang=load("lang2","bn"),mine=load("d",""),view="home",M,tick,unsub,board={};
+const device=load("id",null)||crypto.randomUUID();save("id",device);
+const $=id=>document.getElementById(id),t=k=>T[lang][k],esc=x=>String(x).replace(/</g,"&lt;"),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const dn=d=>lang=="bn"?BD[D.indexOf(d)]:d,num=(x,f=0)=>x.toLocaleString(lang=="bn"?"bn-BD":"en-US",{minimumFractionDigits:f,maximumFractionDigits:f,useGrouping:false});
+function chrome(play){document.documentElement.lang=lang;$("you").textContent=mine&&!play?dn(mine):"";
+$("lang").innerHTML=play?"":[["bn","বাংলা"],["en","EN"]].map(([k,v])=>`<button class="${k==lang?'on':''}" onclick="setLang('${k}')">${v}</button>`).join("");
+$("nav").hidden=play;$("nav").style.display=play?"none":"flex";$("nav").innerHTML=["home","ranks"].map(k=>`<button class="${view==k?'on':''}" onclick="${k}()">${t(k)}</button>`).join("")}
+const stop=()=>{clearInterval(tick);unsub&&unsub();unsub=null};
+const api=async b=>{const r=await fetch("/api/play",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const fail=e=>{stop();view="home";chrome();$("app").innerHTML=`<h2>${t("err")}</h2><p class="note">${esc(e.message)}</p>`};
+function home(){stop();view="home";chrome();$("app").innerHTML=`<div class="hero"><h1>${t("t")}</h1><p>${t("sub")}</p></div><label for="sel">${t("pick")}</label><select id="sel" onchange="pick(this.value)"><option value="">${t("ch")}</option>${D.map(d=>`<option value="${esc(d)}" ${d==mine?'selected':''}>${dn(d)}</option>`).join("")}</select><button class="cta" ${mine?'':'disabled'} onclick="start()">${t("play")}</button><p>${t("how")}</p>`}
+async function start(){stop();view="play";chrome(true);$("app").innerHTML=`<div class="hero"><h2>${t("wait")}</h2></div>`;
+try{const j=await api({action:"join",district:mine,device});M={...j,me:0,their:0,ok:0};let begun=false;
+const go=async()=>{if(begun)return;begun=true;clearTimeout(wait);try{show((await api({action:"begin",sid:M.sid})).next)}catch(e){fail(e)}};
+const wait=setTimeout(go,8000);
+unsub=onSnapshot(doc(db,"matches",j.matchId),x=>{const m=x.data();if(!m)return;const o=1-j.slot;M.opp=m.d[o];M.their=m.s[o];M.done=m["f"+o];if(view=="end")return result();const el=$("score");if(el)el.outerHTML=score();if(M.opp)go()})}catch(e){fail(e)}}
+const score=()=>`<div class="vs" id="score"><div>${dn(mine)}<b class="num">${num(M.me)}</b><small>${t("you")}</small></div><em>VS</em><div>${M.opp?dn(M.opp):t("solo")}<b class="num">${M.opp?num(M.their):"–"}</b><small>${t("bot")}</small></div></div>`;
+function show(q){if(view!="play")return;const bn=lang=="bn"&&q.bq,op=bn?q.bo:q.o,order=mix([0,1,2,3]);
+$("app").innerHTML=score()+`<div class="clock"><span class="num">${num(q.i+1)}/${num(5)}</span><span class="num" id="time"></span></div><div class="bar" id="bar"><i id="fill"></i></div><h2>${esc(bn?q.bq:q.q)}</h2>`+order.map((k,i)=>`<button class="ans" data-k="${k}"><b>${(lang=="bn"?"কখগঘ":"ABCD")[i]}</b>${esc(op[k])}</button>`).join("");
+const t0=performance.now(),btns=[...document.querySelectorAll(".ans")];let done=false;
+const finish=async k=>{if(done)return;done=true;clearInterval(tick);const ms=Math.round(performance.now()-t0);btns.forEach(b=>b.disabled=true);
+try{const r=await api({action:"answer",sid:M.sid,i:q.i,choice:k,ms}),got=performance.now();M.me=r.score;M.ok=r.ok;
+btns.forEach(b=>{if(+b.dataset.k==r.correct)b.classList.add("ok");else if(+b.dataset.k==k)b.classList.add("no")});$("score").outerHTML=score();
+setTimeout(()=>r.next?show(r.next):result(),Math.max(0,1200-(performance.now()-got)))}catch(e){fail(e)}};
+btns.forEach(b=>b.onclick=()=>finish(+b.dataset.k));
+tick=setInterval(()=>{const left=Math.max(0,10000-(performance.now()-t0));$("fill").style.width=left/100+"%";$("time").textContent=num(Math.ceil(left/1000));$("bar").classList.toggle("urgent",left<3000);if(!left)finish(-1)},50)}
+function result(){view="end";chrome();const h=()=>{$("app").innerHTML=`<div class="hero"><h1>${t(!M.opp?"t":!M.done?"pending":M.me>M.their?"win":M.me<M.their?"lose":"draw")}</h1><p>${num(M.ok)}/${num(5)} ${t("right")}</p></div>${score()}<button class="cta" onclick="start()">${t("again")}</button>`};h()}
+function ranks(){stop();view="ranks";chrome();const draw=()=>{const r=D.map(d=>({d,...(board[d]||{s:0,n:0,p:0})})).map(x=>({...x,a:x.n?x.s/x.n:-1})).sort((a,b)=>b.a-a.a);
+$("app").innerHTML=`<h2>${t("ranks")}</h2><table><tr><th>#</th><th>${t("d")}</th><th>${t("avg")}</th><th>${t("n")}</th></tr>${r.map((x,i)=>`<tr class="${x.d==mine?'me':''}"><td>${x.n?num(i+1):"–"}</td><td>${dn(x.d)}</td><td>${x.n?num(x.a,1):"–"}</td><td>${num(x.p)}</td></tr>`).join("")}</table>`};draw();
+unsub=onSnapshot(doc(db,"public","board"),x=>{board=x.data()||{};draw()})}
+Object.assign(window,{home,ranks,start,result,save,pick:d=>{mine=d;save("d",d);home()},setLang:l=>{lang=l;save("lang2",l);view=="ranks"?ranks():view=="end"?result():home()}});
+home();
+</script></body></html>
