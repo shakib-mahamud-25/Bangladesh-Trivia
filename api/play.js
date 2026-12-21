@@ -36,7 +36,15 @@ const out=await db.runTransaction(async tx=>{
  tx.update(mRef,{s:both,["f"+s.slot]:last});
  return{correct:q.a,score,ok,next:last?null:view(get(n),n),finish:last?{score,district:s.district,fresh:!seen,pRef}:null};
 });
-if(out.finish){const {score,district,fresh,pRef}=out.finish,{FieldValue:F}=await import("firebase-admin/firestore");
- const b=db.batch();b.set(db.doc("public/board"),{[district]:{s:F.increment(score),n:F.increment(1),p:F.increment(fresh?1:0)}},{merge:true});b.set(pRef,{at:Date.now()});await b.commit();delete out.finish}
+if(out.finish){const {score,district,fresh,pRef}=out.finish,bRef=db.doc("public/board");
+ // read and write together so "before" and "after" stay correct when many players finish at once
+ out.impact=await db.runTransaction(async tx=>{
+  const all=(await tx.get(bRef)).data()||{},old=all[district]||{s:0,n:0,p:0};
+  const now={s:old.s+score,n:old.n+1,p:old.p+(fresh?1:0)};
+  const rank=a=>1+Object.entries(all).filter(([d,x])=>d!==district&&x.n&&x.s/x.n>a).length;
+  const before=old.n?old.s/old.n:null,after=now.s/now.n;
+  tx.set(bRef,{[district]:now},{merge:true});tx.set(pRef,{at:Date.now()});
+  return{before,after,rankBefore:old.n?rank(before):null,rankAfter:rank(after)}});
+ delete out.finish}
 res.json(out);
 }catch(e){res.status(400).json({error:e.message})}}
