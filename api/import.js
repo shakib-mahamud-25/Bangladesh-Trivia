@@ -1,6 +1,6 @@
 import {db} from "./_db.js";
 import {KEY,FIX,BN} from "./_data.js";
-export default async function handler(req,res){
+export default async function handler(req,res){try{
 const {password,text}=req.body||{};
 if(!process.env.ADMIN_KEY||password!==process.env.ADMIN_KEY)return res.status(401).json({error:"Wrong password"});
 const found={},bangla={};let c;
@@ -13,4 +13,4 @@ for(const[n,q]of Object.entries(found)){const a="ABCD".indexOf(KEY[n-1]);if(q.o.
 for(const[n,f]of Object.entries(FIX))map[n]={n:+n,...f};
 for(const[n,p]of Object.entries({...BN,...bangla}))if(map[n])Object.assign(map[n],{bq:p[0],bo:p.slice(1)});
 const list=Object.values(map);await ref.set({list});
-res.json({total:list.length,bangla:list.filter(q=>q.bq).length});}
+res.json({total:list.length,bangla:list.filter(q=>q.bq).length});}catch(e){console.error(e);res.status(500).json({error:e.message})}}
