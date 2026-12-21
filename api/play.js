@@ -1,10 +1,10 @@
+import {createRequire} from "module";
 import {db} from "./_db.js";
 import {DISTRICTS} from "./_data.js";
-let cache,at=0;
-async function bank(){if(!cache||Date.now()-at>300000){cache=(await db.doc("private/bank").get()).data()?.list;at=Date.now()}if(!cache)throw Error("Import questions first at /admin.html");return cache}
+const list=createRequire(import.meta.url)("./_questions.json");
 const view=(q,i)=>({i,q:q.q,o:q.o,bq:q.bq||null,bo:q.bo||null});
 export default async function handler(req,res){try{
-const {action,district,device,sid,i,choice,ms}=req.body||{},list=await bank();
+const {action,district,device,sid,i,choice,ms}=req.body||{};
 if(action==="join"){
  if(!DISTRICTS.includes(district)||!/^[\w-]{8,64}$/.test(device))throw Error("Bad request");
  const qRef=db.doc("private/queue"),s=db.collection("sessions").doc();
